@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Skill Passport</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .passport-container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .semester-card {
+            background: white;
+            color: #222;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .semester-card h2 {
+            color: #203a43;
+        }
+
+        .semester-card textarea {
+            width: 100%;
+            min-height: 75px;
+            padding: 10px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .save-btn {
+            background: #00bcd4;
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="video-page">
+
+    <h1>MY SKILL PASSPORT</h1>
+    <h2>Track Your Skills from 1st to 8th Semester</h2>
+
+    <div class="passport-container">
+
+        <form action="/save_skills" method="POST">
+
+            {% for i in range(1, 9) %}
+
+            <div class="semester-card">
+
+                <h2>{{ i }}{% if i == 1 %}st{% elif i == 2 %}nd{% elif i == 3 %}rd{% else %}th{% endif %} Semester</h2>
+
+                <label>Skills Learned</label>
+
+                <textarea
+                    name="skills_{{ i }}"
+                    placeholder="Enter your skills for semester {{ i }}"></textarea>
+
+                <label>Certificates and Achievements</label>
+
+                <textarea
+                    name="certificate_{{ i }}"
+                    placeholder="Enter certificates and achievements"></textarea>
+
+            </div>
+
+            {% endfor %}
+
+            <button type="submit" class="save-btn">
+                Save All Semester Skills
+            </button>
+            <br><br>
+<a href="/view_skills">View My Saved Skills</a>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

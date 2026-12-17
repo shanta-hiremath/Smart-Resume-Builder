@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Saved Skills</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .skills-container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .skill-card {
+            background: white;
+            color: #222;
+            padding: 20px;
+            margin: 18px 0;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .skill-card h2 {
+            color: #008c9e;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="video-page">
+
+    <h1>MY SKILL PASSPORT</h1>
+    <h2>Saved Semester-wise Skills</h2>
+
+    <div class="skills-container">
+
+        {% for item in skills %}
+
+        <div class="skill-card">
+
+            <h2>{{ item[0] }}</h2>
+
+            <h3>Skills Learned</h3>
+            <p>{{ item[1] or 'Not entered' }}</p>
+
+            <h3>Certificates and Achievements</h3>
+            <p>{{ item[2] or 'Not entered' }}</p>
+
+        </div>
+
+        {% else %}
+
+        <p>No saved skills found. Please enter your skills first.</p>
+
+        {% endfor %}
+
+        <a href="/skill_passport">Back to Skill Passport</a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

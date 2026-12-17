@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Smart Resume Builder</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #101827, #243b55, #008c9e);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: white;
+            width: 380px;
+            padding: 40px 35px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+        }
+
+        .logo {
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #008c9e;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #008c9e;
+            box-shadow: 0 0 5px #008c9e;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background: linear-gradient(90deg, #008c9e, #00b4d8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #006d7a;
+        }
+
+        .register-link {
+            margin-top: 25px;
+            color: #555;
+        }
+
+        a {
+            color: #008c9e;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <div class="logo">📄</div>
+
+    <h1>Welcome Back!</h1>
+
+    <p class="subtitle">Login to Smart Resume Builder</p>
+
+    {% if request.args.get('registered') == 'success' %}
+<p style="color: green; font-weight: bold;">
+    Registration successful! Please login.
+</p>
+{% endif %}
+
+{% if request.args.get('reset') == 'success' %}
+<p style="color: green; font-weight: bold;">
+    Password reset successful! Please login with your new password.
+</p>
+{% endif %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+
+        {% if error %}
+<p style="color: red; font-weight: bold;">
+    {{ error }}
+</p>
+{% endif %}
+
+        <input type="text"
+               name="username"
+               placeholder="Enter Username"
+               required>
+
+        <input type="password"
+               name="password"
+               placeholder="Enter Password"
+               required>
+
+       <button type="submit">LOGIN</button>
+
+    </form>
+
+    <p style="margin-top: 18px;">
+        <a href="{{ url_for('forgot_password') }}">
+            Forgot Password?
+        </a>
+    </p>
+
+    <div class="register-link">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Register Here</a>
+    </div>
+
+</div>
+
+</body>
+</html>

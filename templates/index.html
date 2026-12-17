@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Resume Builder</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div style="text-align: right; padding: 15px 30px;">
+
+    <span style="color: white;">
+        Welcome, {{ session['username'] }}!
+    </span>
+
+    <a href="{{ url_for('logout') }}"
+       style="background: #e74c3c;
+              color: white;
+              padding: 10px 20px;
+              border-radius: 6px;
+              text-decoration: none;
+              margin-left: 15px;">
+        Logout
+    </a>
+
+</div>
+
+    <header>
+        <h2>Smart Resume Builder</h2>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/resume">Create Resume</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+
+        <h1>Build Your Professional Resume</h1>
+
+        <p>
+            Create an attractive resume, generate an animated
+            video resume and share your LinkedIn profile
+            through a QR code.
+        </p>
+
+        <a href="/resume" class="btn">
+            Create Your Resume
+        </a>
+
+    </section>
+
+    <section class="features">
+
+        <h2>Our Features</h2>
+
+        <div class="feature-container">
+
+            <div class="feature-card">
+                <h3>Resume Builder</h3>
+                <p>Create your professional resume easily.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Video Resume</h3>
+                <p>Convert your resume into an animated video.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>LinkedIn Integration</h3>
+                <p>Connect your LinkedIn profile.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>QR Code</h3>
+                <p>Generate a QR code to access your LinkedIn profile.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Skill Passport</h3>
+                <p>Track your skills semester by semester.</p>
+            </div>
+            <div class="feature-card">
+    <h2>🎓 Skill Passport</h2>
+    <p>Track your skills, certificates and achievements from 1st to 8th semester.</p>
+    <a href="/skill_passport" class="btn">
+        Open Skill Passport
+    </a>
+</div>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>© 2026 Smart Resume Builder | Mini Project</p>
+    </footer>
+
+</body>
+</html>

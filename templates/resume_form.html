@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Your Resume</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h2>Smart Resume Builder</h2>
+    <nav>
+        <a href="/">Home</a>
+    </nav>
+</header>
+
+<section class="features">
+
+    <h2>Create Your Professional Resume</h2>
+
+    <form action="/generate" method="POST" class="resume-form">
+
+        <h3>Personal Information</h3>
+
+        <input type="text" name="name"
+        placeholder="Full Name" required>
+
+        <input type="email" name="email"
+        placeholder="Email Address" required>
+
+        <input type="tel" name="phone"
+        placeholder="Phone Number">
+
+        <textarea name="address"
+        placeholder="Address"></textarea>
+
+        <h3>Education Details</h3>
+
+        <input type="text" name="degree"
+        placeholder="Degree / Course">
+
+        <input type="text" name="college"
+        placeholder="College Name">
+
+        <input type="text" name="year"
+        placeholder="Graduation Year">
+
+        <h3>Skills</h3>
+
+        <textarea name="skills"
+        placeholder="Enter your skills"></textarea>
+
+        <h3>Projects</h3>
+
+        <textarea name="projects"
+        placeholder="Describe your projects"></textarea>
+
+        <h3>Experience</h3>
+
+        <textarea name="experience"
+        placeholder="Enter your experience or internship"></textarea>
+
+        <h3>LinkedIn Profile</h3>
+
+        <input type="url" name="linkedin"
+        placeholder="https://www.linkedin.com/in/your-profile">
+
+        <button type="submit" class="btn">
+            Generate Resume
+        </button>
+
+    </form>
+
+</section>
+
+</body>
+</html>

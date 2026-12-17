@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Professional Video Resume</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+        }
+
+        .video-page {
+            min-height: 100vh;
+            padding: 30px 15px;
+            text-align: center;
+        }
+
+        .video-page > h1 {
+            color: #00e5ff;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+        }
+
+        .video-container {
+            max-width: 750px;
+            min-height: 380px;
+            margin: 25px auto;
+            padding: 30px;
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+        }
+
+        /* Hide all slides */
+        .video-container .video-slide {
+            display: none !important;
+            min-height: 300px;
+            width: 100%;
+        }
+
+        /* Show only the active slide */
+        .video-container .video-slide.active {
+            display: flex !important;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.7s ease;
+        }
+
+        .video-slide h1 {
+            color: #00e5ff;
+            font-size: 32px;
+        }
+
+        .video-slide h2 {
+            color: white;
+            font-size: 27px;
+        }
+
+        .video-slide p {
+            color: #e0f7fa;
+            font-size: 18px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .video-controls {
+            margin-top: 25px;
+        }
+
+        .video-controls button {
+            background: #00bcd4;
+            color: white;
+            padding: 12px 20px;
+            margin: 7px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .video-controls button:hover {
+            background: #008c9e;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .video-container {
+                padding: 15px;
+            }
+
+            .video-controls button {
+                padding: 10px 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="video-page">
+
+    <h1>MY VIDEO RESUME</h1>
+
+    <div class="video-container">
+
+        <div class="video-slide active">
+            <h1>WELCOME</h1>
+            <h2>{{ details.get('name', '') }}</h2>
+            <p>My Professional Resume</p>
+        </div>
+
+        <div class="video-slide">
+            <h1>PERSONAL DETAILS</h1>
+            <p>Name: {{ details.get('name', '') }}</p>
+            <p>Email: {{ details.get('email', '') }}</p>
+            <p>Phone: {{ details.get('phone', '') }}</p>
+            <p>Address: {{ details.get('address', '') }}</p>
+        </div>
+
+        <div class="video-slide">
+            <h1>EDUCATION</h1>
+            <p>{{ details.get('degree', '') }}</p>
+            <p>{{ details.get('college', '') }}</p>
+            <p>{{ details.get('year', '') }}</p>
+        </div>
+
+        <div class="video-slide">
+            <h1>MY SKILLS</h1>
+            <p>{{ details.get('skills', '') }}</p>
+        </div>
+
+        <div class="video-slide">
+            <h1>MY PROJECTS</h1>
+            <p>{{ details.get('projects', '') }}</p>
+        </div>
+
+        <div class="video-slide">
+            <h1>EXPERIENCE</h1>
+            <p>{{ details.get('experience', '') }}</p>
+        </div>
+
+        <div class="video-slide">
+    <h1>CONNECT WITH ME</h1>
+
+    <p>{{ details.get('linkedin', '') }}</p>
+
+    {% if qr_image %}
+        <img
+            src="{{ url_for('static', filename=qr_image) }}"
+            alt="LinkedIn QR Code"
+            width="150"
+            height="150"
+            style="background:white; padding:10px; border-radius:10px;"
+        >
+        <p>Scan to visit my LinkedIn profile</p>
+    {% endif %}
+
+    <h2>THANK YOU!</h2>
+</div>
+
+    </div>
+
+    <div class="video-controls">
+        <button onclick="previousSlide()">Previous</button>
+        <button onclick="nextSlide()">Next</button>
+        <button onclick="playSlides()">Play Presentation</button>
+        <button onclick="stopSlides()">Stop</button>
+    </div>
+
+    <p id="slideCounter">Slide 1 of 7</p>
+
+</div>
+
+<script>
+    let currentSlide = 0;
+    let slideTimer = null;
+
+    const slides = document.querySelectorAll(".video-slide");
+    const counter = document.getElementById("slideCounter");
+
+    function showSlide(index) {
+        if (slides.length === 0) return;
+
+        slides.forEach(function(slide) {
+            slide.classList.remove("active");
+        });
+
+        currentSlide = (index + slides.length) % slides.length;
+
+        slides[currentSlide].classList.add("active");
+
+        counter.textContent =
+            "Slide " + (currentSlide + 1) + " of " + slides.length;
+    }
+
+    function nextSlide() {
+        showSlide(currentSlide + 1);
+    }
+
+    function previousSlide() {
+        showSlide(currentSlide - 1);
+    }
+
+    function playSlides() {
+        stopSlides();
+
+        slideTimer = setInterval(function() {
+            nextSlide();
+        }, 3000);
+    }
+
+    function stopSlides() {
+        clearInterval(slideTimer);
+        slideTimer = null;
+    }
+
+    showSlide(0);
+</script>
+
+</body>
+</html>

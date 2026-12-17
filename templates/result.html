@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Generated Resume</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h2>Smart Resume Builder</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/resume">Create Another Resume</a>
+    </nav>
+</header>
+
+<section class="features">
+
+    <h2>Your Resume Is Ready!</h2>
+
+    <div class="resume-result">
+
+        <h1>{{ details.get('name', '') }}</h1>
+
+        <p>{{ details.get('email', '') }}</p>
+        <p>{{ details.get('phone', '') }}</p>
+        <p>{{ details.get('address', '') }}</p>
+
+        <hr>
+
+        <h3>Education</h3>
+        <p>{{ details.get('degree', '') }}</p>
+        <p>{{ details.get('college', '') }}</p>
+        <p>{{ details.get('year', '') }}</p>
+
+        <hr>
+
+        <h3>Skills</h3>
+        <p>{{ details.get('skills', '') }}</p>
+
+        <hr>
+
+        <h3>Projects</h3>
+        <p>{{ details.get('projects', '') }}</p>
+
+        <hr>
+
+        <h3>Experience</h3>
+        <p>{{ details.get('experience', '') }}</p>
+
+        <hr>
+
+        <h3>LinkedIn Profile</h3>
+
+        {% if details.get('linkedin') %}
+            <a href="{{ details.get('linkedin') }}" target="_blank">
+                Visit My LinkedIn Profile
+            </a>
+        {% else %}
+            <p>LinkedIn profile not provided.</p>
+        {% endif %}
+
+        {% if qr_image %}
+
+            <h3>Scan My LinkedIn QR Code</h3>
+
+            <img src="{{ url_for('static', filename=qr_image) }}"
+            alt="LinkedIn QR Code" width="200">
+
+        {% endif %}
+
+    </div>
+    <form action="/video_resume" method="POST">
+
+    {% for key, value in details.items() %}
+        <input type="hidden"
+               name="{{ key }}"
+               value="{{ value }}">
+    {% endfor %}
+
+    <button type="submit" class="btn">
+        Generate Video Resume
+    </button>
+
+</form>
+
+    <br>
+
+    <button onclick="window.print()" class="btn">
+        Download / Print Resume
+    </button>
+
+    <br><br>
+
+    <a href="/resume" class="btn">
+        Edit Resume
+    </a>
+
+</section>
+
+</body>
+</html>
