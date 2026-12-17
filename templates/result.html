@@ -88,6 +88,20 @@
 
     <br><br>
 
+<form action="/video_resume" method="POST">
+
+    {% for key, value in details.items() %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endfor %}
+
+    <button type="submit" class="btn">
+        Generate Video Resume
+    </button>
+
+</form>
+
+    <br><br>
+
     <a href="/resume" class="btn">
         Create Another Resume
     </a>
