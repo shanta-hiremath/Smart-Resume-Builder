@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Complete Resume</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h2>Complete Student Resume</h2>
+    </header>
+
+    <section class="features">
+
+        <div class="resume-result">
+
+            <h1>{{ details.get('name', '') }}</h1>
+
+            <p>Email: {{ details.get('email', '') }}</p>
+            <p>Phone: {{ details.get('phone', '') }}</p>
+            <p>Address: {{ details.get('address', '') }}</p>
+
+            <hr>
+
+            <h2>Education</h2>
+
+            <p>Degree: {{ details.get('degree', '') }}</p>
+            <p>College: {{ details.get('college', '') }}</p>
+            <p>Year: {{ details.get('year', '') }}</p>
+
+            <hr>
+
+            <h2>Skills</h2>
+            <p>{{ details.get('skills', '') }}</p>
+
+            <hr>
+
+            <h2>Projects</h2>
+            <p>{{ details.get('projects', '') }}</p>
+
+            <hr>
+
+            <h2>Experience</h2>
+            <p>{{ details.get('experience', '') }}</p>
+
+            <hr>
+
+            <h2>LinkedIn</h2>
+
+            {% if details.get('linkedin') %}
+                <a href="{{ details.get('linkedin') }}" target="_blank">
+                    Visit LinkedIn Profile
+                </a>
+            {% else %}
+                <p>Not provided</p>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</body>
+</html>

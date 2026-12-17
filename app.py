@@ -1,15 +1,28 @@
+
 from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
-import os
+import sqlite3
+import json
 import uuid
 import qrcode
-import sqlite3
+import os
 
 app = Flask(__name__)
 app.secret_key = "smart_resume_secret_key"
-def create_user_table():
 
-    conn = sqlite3.connect("resume.db")
+DATABASE = "resume.db"
+QR_FOLDER = os.path.join("static", "qr")
+PUBLIC_URL = "https://smart-resume-builder-4e0s.onrender.com"
+
+
+# ---------------- DATABASE ----------------
+
+def get_db():
+    return sqlite3.connect(DATABASE)
+
+
+def create_tables():
+    conn = get_db()
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -20,11 +33,32 @@ def create_user_table():
         )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS resumes (
+            id TEXT PRIMARY KEY,
+            username TEXT,
+            details TEXT NOT NULL
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS student_skills (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            semester TEXT,
+            skills TEXT,
+            certificate TEXT
+        )
+    """)
+
     conn.commit()
     conn.close()
 
 
-create_user_table()
+create_tables()
+os.makedirs(QR_FOLDER, exist_ok=True)
+
+
+# ---------------- LOGIN PROTECTION ----------------
 
 @app.before_request
 def require_login():
@@ -34,13 +68,16 @@ def require_login():
         "login",
         "logout",
         "forgot_password",
-        "static"
+        "static",
+        "public_resume"
     ]
 
     if request.endpoint not in allowed_routes:
         if "username" not in session:
             return redirect(url_for("login"))
 
+
+# ---------------- REGISTRATION ----------------
 
 @app.route("/", methods=["GET", "POST"])
 def register():
@@ -51,14 +88,11 @@ def register():
         password = request.form.get("password", "")
 
         if not username or not password:
-            return render_template(
-                "register.html",
-                error="Please enter username and password."
-            )
+            return render_template("register.html")
 
         hashed_password = generate_password_hash(password)
 
-        conn = sqlite3.connect("resume.db")
+        conn = get_db()
         cursor = conn.cursor()
 
         cursor.execute(
@@ -82,18 +116,22 @@ def register():
         conn.commit()
         conn.close()
 
-        return redirect(url_for("login", registered="success"))
+        return redirect(url_for("login"))
 
     return render_template("register.html")
+
+
+# ---------------- LOGIN ----------------
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
     if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
 
-        conn = sqlite3.connect("resume.db")
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        conn = get_db()
         cursor = conn.cursor()
 
         cursor.execute(
@@ -109,11 +147,14 @@ def login():
             return redirect(url_for("home"))
 
         return render_template(
-    "login.html",
-    error="Invalid username or password. Please try again."
-)
+            "login.html",
+            error="Invalid username or password"
+        )
 
     return render_template("login.html")
+
+
+# ---------------- FORGOT PASSWORD ----------------
 
 @app.route("/forgot_password", methods=["GET", "POST"])
 def forgot_password():
@@ -124,21 +165,13 @@ def forgot_password():
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
 
-        if not username or not password or not confirm_password:
-            return render_template(
-                "forgot_password.html",
-                error="Please fill all fields."
-            )
-
         if password != confirm_password:
             return render_template(
                 "forgot_password.html",
-                error="Passwords do not match!"
+                error="Passwords do not match"
             )
 
-        hashed_password = generate_password_hash(password)
-
-        conn = sqlite3.connect("resume.db")
+        conn = get_db()
         cursor = conn.cursor()
 
         cursor.execute(
@@ -149,140 +182,170 @@ def forgot_password():
         user = cursor.fetchone()
 
         if user:
+            hashed_password = generate_password_hash(password)
+
             cursor.execute(
                 "UPDATE users SET password = ? WHERE username = ?",
                 (hashed_password, username)
             )
+
             conn.commit()
             conn.close()
 
-            return redirect(url_for("login", reset="success"))
+            return redirect(url_for("login"))
 
         conn.close()
 
         return render_template(
             "forgot_password.html",
-            error="Username not found."
+            error="Username not found"
         )
 
     return render_template("forgot_password.html")
 
+
+# ---------------- HOME ----------------
+
 @app.route("/home")
 def home():
-
-    if "username" not in session:
-        return redirect(url_for("login"))
-
     return render_template("index.html")
 
 
+# ---------------- LOGOUT ----------------
+
 @app.route("/logout")
 def logout():
-
     session.clear()
     return redirect(url_for("login"))
 
+
+# ---------------- RESUME FORM ----------------
 
 @app.route("/resume")
 def resume():
     return render_template("resume_form.html")
 
 
+# ---------------- GENERATE RESUME + ONE QR ----------------
+
 @app.route("/generate", methods=["GET", "POST"])
 def generate():
+
     if request.method == "GET":
         return redirect(url_for("resume"))
 
     details = request.form.to_dict()
-    linkedin = details.get("linkedin", "").strip()
 
-    qr_image = None
+    # Prepare unique ID
+    resume_id = uuid.uuid4().hex
 
-    if linkedin:
-        if not linkedin.startswith(("http://", "https://")):
-            linkedin = "https://" + linkedin
-            details["linkedin"] = linkedin
+    # Save complete resume details
+    conn = get_db()
+    cursor = conn.cursor()
 
-        qr_dir = os.path.join(app.static_folder, "qr")
-        os.makedirs(qr_dir, exist_ok=True)
+    cursor.execute("""
+        INSERT INTO resumes (id, username, details)
+        VALUES (?, ?, ?)
+    """, (
+        resume_id,
+        session["username"],
+        json.dumps(details)
+    ))
 
-        filename = f"linkedin_{uuid.uuid4().hex}.png"
-        filepath = os.path.join(qr_dir, filename)
+    conn.commit()
+    conn.close()
 
-        qr = qrcode.make(linkedin)
-        qr.save(filepath)
+    # Build public resume URL
+    resume_url = (
+        PUBLIC_URL + url_for(
+            "public_resume",
+            resume_id=resume_id
+        )
+    )
 
-        qr_image = f"qr/{filename}"
+    # Generate ONE QR code for the complete resume
+    filename = f"resume_{resume_id}.png"
+    filepath = os.path.join(QR_FOLDER, filename)
+
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=10,
+        border=4
+    )
+
+    qr.add_data(resume_url)
+    qr.make(fit=True)
+
+    qr_image = qr.make_image(
+        fill_color="black",
+        back_color="white"
+    )
+
+    qr_image.save(filepath)
 
     return render_template(
         "result.html",
         details=details,
-        qr_image=qr_image
+        resume_qr_image=f"qr/{filename}"
     )
+
+
+# ---------------- PUBLIC COMPLETE RESUME ----------------
+
+@app.route("/public_resume/<resume_id>")
+def public_resume(resume_id):
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT details FROM resumes WHERE id = ?",
+        (resume_id,)
+    )
+
+    record = cursor.fetchone()
+    conn.close()
+
+    if record is None:
+        return "Resume not found. Please generate your resume again.", 404
+
+    details = json.loads(record[0])
+
+    return render_template(
+        "public_resume.html",
+        details=details
+    )
+
+
+# ---------------- VIDEO RESUME ----------------
+
 @app.route("/video_resume", methods=["POST"])
 def video_resume():
+
     details = request.form.to_dict()
-
-    linkedin = details.get("linkedin", "").strip()
-    qr_image = None
-
-    if linkedin:
-        if not linkedin.startswith(("http://", "https://")):
-            linkedin = "https://" + linkedin
-
-        details["linkedin"] = linkedin
-
-        qr_dir = os.path.join(app.static_folder, "qr")
-        os.makedirs(qr_dir, exist_ok=True)
-
-        filename = f"video_linkedin_{uuid.uuid4().hex}.png"
-        filepath = os.path.join(qr_dir, filename)
-
-        qr = qrcode.make(linkedin)
-        qr.save(filepath)
-
-        qr_image = "qr/" + filename
 
     return render_template(
         "video_resume.html",
         details=details,
-        qr_image=qr_image
+        qr_image=None
     )
+
+
+# ---------------- SKILL PASSPORT ----------------
+
 @app.route("/skill_passport")
 def skill_passport():
     return render_template("skill_passport.html")
 
 
+# ---------------- SAVE SEMESTER SKILLS ----------------
+
 @app.route("/save_skills", methods=["POST"])
 def save_skills():
 
-    conn = sqlite3.connect("resume.db")
+    conn = get_db()
     cursor = conn.cursor()
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS student_skills (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            semester TEXT,
-            skills TEXT,
-            certificate TEXT
-        )
-    """)
-
-    # Remove older duplicate records
-    cursor.execute("""
-        DELETE FROM student_skills
-        WHERE id NOT IN (
-            SELECT MAX(id)
-            FROM student_skills
-            GROUP BY semester
-        )
-    """)
-
-    # Ensure each semester is stored only once
-    cursor.execute("""
-        CREATE UNIQUE INDEX IF NOT EXISTS unique_semester
-        ON student_skills(semester)
-    """)
 
     for i in range(1, 9):
 
@@ -291,48 +354,55 @@ def save_skills():
         certificate = request.form.get(f"certificate_{i}", "")
 
         cursor.execute("""
-            INSERT OR REPLACE INTO student_skills
-            (semester, skills, certificate)
-            VALUES (?, ?, ?)
-        """, (semester, skills, certificate))
+            SELECT id FROM student_skills
+            WHERE semester = ?
+        """, (semester,))
+
+        existing = cursor.fetchone()
+
+        if existing:
+            cursor.execute("""
+                UPDATE student_skills
+                SET skills = ?, certificate = ?
+                WHERE semester = ?
+            """, (skills, certificate, semester))
+        else:
+            cursor.execute("""
+                INSERT INTO student_skills
+                (semester, skills, certificate)
+                VALUES (?, ?, ?)
+            """, (semester, skills, certificate))
 
     conn.commit()
     conn.close()
 
-    return """
-        <h2>All 8 Semester Skills Saved Successfully!</h2>
-        <a href="/view_skills">View My Saved Skills</a>
-    """
+    return redirect(url_for("view_skills"))
 
+
+# ---------------- VIEW SKILLS ----------------
 
 @app.route("/view_skills")
 def view_skills():
 
-    conn = sqlite3.connect("resume.db")
+    conn = get_db()
     cursor = conn.cursor()
 
     cursor.execute("""
         SELECT semester, skills, certificate
         FROM student_skills
-        ORDER BY id DESC
+        ORDER BY id ASC
     """)
 
-    records = cursor.fetchall()
+    skills = cursor.fetchall()
     conn.close()
-
-    unique_skills = {}
-
-    for item in records:
-        number = ''.join(c for c in item[0] if c.isdigit())
-
-        if number and number not in unique_skills:
-            unique_skills[number] = item
-
-    skills = list(reversed(list(unique_skills.values())))
 
     return render_template(
         "view_skills.html",
         skills=skills
     )
+
+
+# ---------------- RUN APPLICATION ----------------
+
 if __name__ == "__main__":
     app.run(debug=True)
