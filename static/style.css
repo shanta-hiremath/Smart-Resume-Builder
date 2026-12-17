@@ -1,0 +1,436 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fb;
+    color: #222;
+}
+
+/* Header */
+
+header {
+    background: #182848;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    font-size: 24px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 25px;
+    font-size: 16px;
+}
+
+nav a:hover {
+    color: #64d8cb;
+}
+
+/* Hero Section */
+
+.hero {
+    text-align: center;
+    padding: 100px 20px;
+    background: linear-gradient(135deg, #182848, #4b6cb7);
+    color: white;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    font-size: 18px;
+    line-height: 1.7;
+    max-width: 700px;
+    margin: 0 auto 30px;
+}
+
+/* Button */
+
+.btn {
+    display: inline-block;
+    background: #00bfa6;
+    color: white;
+    padding: 14px 30px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background: #009b86;
+}
+
+/* Features */
+
+.features {
+    padding: 60px 7%;
+    text-align: center;
+}
+
+.features h2 {
+    font-size: 30px;
+    margin-bottom: 35px;
+    color: #182848;
+}
+
+.feature-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+.feature-card {
+    background: white;
+    padding: 30px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-7px);
+}
+
+.feature-card h3 {
+    color: #304c89;
+    margin-bottom: 15px;
+}
+
+.feature-card p {
+    color: #666;
+    line-height: 1.6;
+}
+
+/* Footer */
+
+footer {
+    background: #182848;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+@media (max-width: 600px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav a {
+        margin: 0 8px;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+}
+/* Resume Form */
+
+.resume-form {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.resume-form h3 {
+    color: #304c89;
+    text-align: left;
+    margin: 25px 0 15px;
+}
+
+.resume-form input,
+.resume-form textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.resume-form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.resume-form button {
+    border: none;
+    cursor: pointer;
+    margin-top: 15px;
+}
+/* Resume Result */
+
+.resume-result {
+    max-width: 750px;
+    margin: auto;
+    padding: 35px;
+    background: white;
+    border-radius: 12px;
+    text-align: left;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.resume-result h1 {
+    color: #182848;
+    margin-bottom: 15px;
+}
+
+.resume-result h3 {
+    color: #304c89;
+    margin: 20px 0 10px;
+}
+
+.resume-result p {
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+.resume-result img {
+    display: block;
+    margin: 20px auto;
+}
+
+@media print {
+    header, .features > h2, .features > button,
+    .features > a {
+        display: none;
+    }
+
+    body {
+        background: white;
+    }
+
+    .resume-result {
+        box-shadow: none;
+    }
+}
+/* Animated Video Resume */
+
+.video-page {
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.video-container {
+    width: 90%;
+    max-width: 850px;
+    height: 430px;
+    background: linear-gradient(135deg, #304c89, #182848);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    overflow: hidden;
+    position: relative;
+}
+
+.video-slide {
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    animation: slideAnimation 1s ease;
+}
+
+.video-slide.active {
+    display: flex;
+}
+
+.video-slide h1 {
+    font-size: 35px;
+    color: #64d8cb;
+    margin-bottom: 25px;
+}
+
+.video-slide h2 {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.video-slide p {
+    font-size: 20px;
+    margin: 10px 0;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+@keyframes slideAnimation {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.video-controls {
+    margin-top: 25px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.video-controls button {
+    background: #00bfa6;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.video-controls button:hover {
+    background: #009b86;
+}
+
+@media (max-width: 600px) {
+    .video-container {
+        height: 400px;
+    }
+
+    .video-slide h1 {
+        font-size: 25px;
+    }
+
+    .video-slide h2 {
+        font-size: 23px;
+    }
+
+    .video-slide p {
+        font-size: 16px;
+    }
+}
+/* Professional Video Resume Design */
+
+.video-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    padding: 30px 15px;
+    text-align: center;
+}
+
+.video-page h1 {
+    color: #00e5ff;
+    letter-spacing: 2px;
+}
+
+.video-container {
+    max-width: 750px;
+    min-height: 380px;
+    margin: 30px auto;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.video-slide {
+    display: none;
+    width: 100%;
+    animation: slideFade 0.8s ease;
+}
+
+.video-slide.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.video-slide h1 {
+    color: #00e5ff;
+    font-size: 32px;
+}
+
+.video-slide h2 {
+    color: #ffffff;
+    font-size: 27px;
+}
+
+.video-slide p {
+    color: #e0f7fa;
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+.video-controls button {
+    background: #00bcd4;
+    color: white;
+    padding: 12px 22px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.video-controls button:hover {
+    background: #008c9e;
+    transform: scale(1.05);
+}
+
+@keyframes slideFade {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* FIX VIDEO RESUME SLIDES */
+
+.video-container {
+    display: block !important;
+    position: relative;
+}
+
+.video-slide {
+    display: none !important;
+    width: 100%;
+    min-height: 300px;
+}
+
+.video-slide.active {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
