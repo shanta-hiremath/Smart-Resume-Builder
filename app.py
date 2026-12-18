@@ -293,6 +293,7 @@ def generate():
 
 # ---------------- PUBLIC COMPLETE RESUME ----------------
 
+
 @app.route("/public_resume/<resume_id>")
 def public_resume(resume_id):
 
@@ -308,7 +309,7 @@ def public_resume(resume_id):
     conn.close()
 
     if record is None:
-        return "Resume not found. Please generate your resume again.", 404
+        return "Resume not found", 404
 
     details = json.loads(record[0])
 
