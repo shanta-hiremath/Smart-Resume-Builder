@@ -99,7 +99,8 @@ def require_login():
         "static",
         "public_resume",
         "create_resume",
-        "generate"
+        "generate",
+        "video_resume"
     ]
 
     if request.endpoint not in allowed_routes:
@@ -336,15 +337,32 @@ def logout():
 
 # ---------------- VIDEO RESUME ----------------
 
-@app.route("/video_resume", methods=["POST"])
-def video_resume():
 
-    details = request.form.to_dict()
+# ---------------- VIDEO RESUME ----------------
+
+@app.route("/video_resume/<resume_id>")
+def video_resume(resume_id):
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT details FROM resumes WHERE id = ?",
+        (resume_id,)
+    )
+
+    record = cursor.fetchone()
+    conn.close()
+
+    if record is None:
+        return "Resume not found", 404
+
+    details = json.loads(record[0])
 
     return render_template(
         "video_resume.html",
         details=details,
-        qr_image=None
+        resume_id=resume_id
     )
 
 

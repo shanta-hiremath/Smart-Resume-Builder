@@ -1,7 +1,11 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Professional Video Resume</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>My Video Resume</title>
 
     <style>
         * {
@@ -24,13 +28,12 @@
         .video-page > h1 {
             color: #00e5ff;
             letter-spacing: 3px;
-            margin-bottom: 25px;
         }
 
         .video-container {
             max-width: 750px;
-            min-height: 380px;
-            margin: 25px auto;
+            min-height: 390px;
+            margin: 30px auto;
             padding: 30px;
             background: rgba(255,255,255,0.10);
             border: 1px solid rgba(255,255,255,0.25);
@@ -38,20 +41,18 @@
             box-shadow: 0 10px 35px rgba(0,0,0,0.4);
         }
 
-        /* Hide all slides */
-        .video-container .video-slide {
+        .video-slide {
             display: none !important;
-            min-height: 300px;
+            min-height: 320px;
             width: 100%;
         }
 
-        /* Show only the active slide */
-        .video-container .video-slide.active {
+        .video-slide.active {
             display: flex !important;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            animation: fadeIn 0.7s ease;
+            animation: fadeIn 0.8s ease;
         }
 
         .video-slide h1 {
@@ -60,7 +61,6 @@
         }
 
         .video-slide h2 {
-            color: white;
             font-size: 27px;
         }
 
@@ -69,13 +69,19 @@
             font-size: 18px;
             line-height: 1.7;
             overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .video-slide a {
+            color: #00e5ff;
+            overflow-wrap: anywhere;
         }
 
         .video-controls {
             margin-top: 25px;
         }
 
-        .video-controls button {
+        button {
             background: #00bcd4;
             color: white;
             padding: 12px 20px;
@@ -86,8 +92,25 @@
             font-size: 15px;
         }
 
-        .video-controls button:hover {
+        button:hover {
             background: #008c9e;
+        }
+
+        .progress {
+            width: 80%;
+            max-width: 500px;
+            height: 7px;
+            background: #ffffff40;
+            margin: 20px auto;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #progressBar {
+            height: 100%;
+            width: 0%;
+            background: #00e5ff;
+            transition: width 0.4s;
         }
 
         @keyframes fadeIn {
@@ -106,7 +129,11 @@
                 padding: 15px;
             }
 
-            .video-controls button {
+            .video-slide h1 {
+                font-size: 25px;
+            }
+
+            button {
                 padding: 10px 13px;
             }
         }
@@ -117,16 +144,19 @@
 
 <div class="video-page">
 
-    <h1>MY VIDEO RESUME</h1>
+    <h1>🎬 MY VIDEO RESUME</h1>
+    <p>My Professional Journey</p>
 
     <div class="video-container">
 
+        <!-- SLIDE 1 -->
         <div class="video-slide active">
             <h1>WELCOME</h1>
             <h2>{{ details.get('name', '') }}</h2>
-            <p>My Professional Resume</p>
+            <p>Welcome to my professional video resume!</p>
         </div>
 
+        <!-- SLIDE 2 -->
         <div class="video-slide">
             <h1>PERSONAL DETAILS</h1>
             <p>Name: {{ details.get('name', '') }}</p>
@@ -135,6 +165,7 @@
             <p>Address: {{ details.get('address', '') }}</p>
         </div>
 
+        <!-- SLIDE 3 -->
         <div class="video-slide">
             <h1>EDUCATION</h1>
             <p>{{ details.get('degree', '') }}</p>
@@ -142,62 +173,82 @@
             <p>{{ details.get('year', '') }}</p>
         </div>
 
+        <!-- SLIDE 4 -->
         <div class="video-slide">
-            <h1>MY SKILLS</h1>
+            <h1>MY TECHNICAL SKILLS</h1>
             <p>{{ details.get('skills', '') }}</p>
         </div>
 
+        <!-- SLIDE 5 -->
         <div class="video-slide">
             <h1>MY PROJECTS</h1>
             <p>{{ details.get('projects', '') }}</p>
         </div>
 
+        <!-- SLIDE 6 -->
         <div class="video-slide">
-            <h1>EXPERIENCE</h1>
+            <h1>MY EXPERIENCE</h1>
             <p>{{ details.get('experience', '') }}</p>
         </div>
 
+        <!-- SLIDE 7 -->
         <div class="video-slide">
-    <h1>CONNECT WITH ME</h1>
+            <h1>CONNECT WITH ME</h1>
 
-    <p>{{ details.get('linkedin', '') }}</p>
+            {% if details.get('linkedin') %}
+                <p>
+                    <a href="{{ details.get('linkedin') }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        VISIT MY LINKEDIN PROFILE
+                    </a>
+                </p>
+            {% else %}
+                <p>LinkedIn profile not provided.</p>
+            {% endif %}
 
-    {% if qr_image %}
-        <img
-            src="{{ url_for('static', filename=qr_image) }}"
-            alt="LinkedIn QR Code"
-            width="150"
-            height="150"
-            style="background:white; padding:10px; border-radius:10px;"
-        >
-        <p>Scan to visit my LinkedIn profile</p>
-    {% endif %}
-
-    <h2>THANK YOU!</h2>
-</div>
+            <h2>THANK YOU!</h2>
+            <p>Looking forward to new opportunities.</p>
+        </div>
 
     </div>
 
+    <div class="progress">
+        <div id="progressBar"></div>
+    </div>
+
     <div class="video-controls">
-        <button onclick="previousSlide()">Previous</button>
-        <button onclick="nextSlide()">Next</button>
-        <button onclick="playSlides()">Play Presentation</button>
-        <button onclick="stopSlides()">Stop</button>
+
+        <button onclick="previousSlide()">⏮ Previous</button>
+
+        <button onclick="nextSlide()">Next ⏭</button>
+
+        <button onclick="playSlides()">▶ Play Presentation</button>
+
+        <button onclick="stopSlides()">⏹ Stop</button>
+
     </div>
 
     <p id="slideCounter">Slide 1 of 7</p>
 
+    <button onclick="window.location.href='/home'">
+        Back to Home
+    </button>
+
 </div>
 
 <script>
+
     let currentSlide = 0;
     let slideTimer = null;
 
     const slides = document.querySelectorAll(".video-slide");
+
     const counter = document.getElementById("slideCounter");
 
+    const progressBar = document.getElementById("progressBar");
+
     function showSlide(index) {
-        if (slides.length === 0) return;
 
         slides.forEach(function(slide) {
             slide.classList.remove("active");
@@ -209,30 +260,47 @@
 
         counter.textContent =
             "Slide " + (currentSlide + 1) + " of " + slides.length;
+
+        progressBar.style.width =
+            ((currentSlide + 1) / slides.length * 100) + "%";
     }
 
     function nextSlide() {
+        stopSlides();
         showSlide(currentSlide + 1);
     }
 
     function previousSlide() {
+        stopSlides();
         showSlide(currentSlide - 1);
     }
 
     function playSlides() {
+
         stopSlides();
 
         slideTimer = setInterval(function() {
-            nextSlide();
+
+            if (currentSlide === slides.length - 1) {
+                stopSlides();
+                return;
+            }
+
+            showSlide(currentSlide + 1);
+
         }, 3000);
     }
 
     function stopSlides() {
-        clearInterval(slideTimer);
-        slideTimer = null;
+
+        if (slideTimer !== null) {
+            clearInterval(slideTimer);
+            slideTimer = null;
+        }
     }
 
     showSlide(0);
+
 </script>
 
 </body>

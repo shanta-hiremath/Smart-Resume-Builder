@@ -94,9 +94,37 @@
 
     {% endif %}
 
-    <hr>
+   
+<hr>
 
-    <p>Created using Smart Resume Builder</p>
+<div style="
+    text-align:center;
+    margin-top:35px;
+    margin-bottom:20px;
+">
+
+    <a href="{{ url_for('video_resume', resume_id=resume_id) }}"
+       style="
+        display:inline-block;
+        background:#00a6c7;
+        color:white;
+        padding:16px 35px;
+        text-decoration:none;
+        border-radius:10px;
+        font-size:18px;
+        font-weight:bold;
+        box-shadow:0 4px 12px #aaa;
+       ">
+
+        🎬 MY VIDEO RESUME
+
+    </a>
+
+</div>
+
+<p style="text-align:center;">
+    Created using Smart Resume Builder
+</p>
 
 </div>
 
