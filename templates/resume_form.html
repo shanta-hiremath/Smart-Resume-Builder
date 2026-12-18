@@ -1,82 +1,195 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>Create Your Resume</title>
 
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: Arial;
+            background: #edf1f5;
+            padding: 20px;
+        }
+
+        .form-container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        h2, h3 {
+            color: #203a43;
+        }
+
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        textarea {
+            min-height: 85px;
+        }
+
+        .voice-field {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .voice-field input,
+        .voice-field textarea {
+            flex: 1;
+        }
+
+        .mic {
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            background: #243b55;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .submit {
+            width: 100%;
+            padding: 15px;
+            background: #203a43;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
-    <h2>Smart Resume Builder</h2>
-    <nav>
-        <a href="/">Home</a>
-    </nav>
-</header>
+<div class="form-container">
 
-<section class="features">
+    <h2>SMART RESUME BUILDER</h2>
 
-    <h2>Create Your Professional Resume</h2>
+    <h3>Create Your Professional Resume</h3>
 
-    <form action="/generate" method="POST" class="resume-form">
+    <p>Enter your details or use the microphone to speak.</p>
+
+    <form action="{{ url_for('generate') }}" method="POST">
 
         <h3>Personal Information</h3>
 
-        <input type="text" name="name"
-        placeholder="Full Name" required>
+        <input id="name" type="text" name="name"
+               placeholder="Full Name" required>
 
-        <input type="email" name="email"
-        placeholder="Email Address" required>
+        <input id="email" type="email" name="email"
+               placeholder="Email Address" required>
 
-        <input type="tel" name="phone"
-        placeholder="Phone Number">
+        <input id="phone" type="tel" name="phone"
+               placeholder="Phone Number">
 
-        <textarea name="address"
-        placeholder="Address"></textarea>
+        <div class="voice-field">
+            <textarea id="address" name="address"
+                      placeholder="Address"></textarea>
+            <button type="button" class="mic"
+                    onclick="startVoice('address')">🎙️</button>
+        </div>
 
         <h3>Education Details</h3>
 
-        <input type="text" name="degree"
-        placeholder="Degree / Course">
+        <input id="degree" type="text" name="degree"
+               placeholder="Degree / Course">
 
-        <input type="text" name="college"
-        placeholder="College Name">
+        <input id="college" type="text" name="college"
+               placeholder="College Name">
 
-        <input type="text" name="year"
-        placeholder="Graduation Year">
+        <input id="year" type="text" name="year"
+               placeholder="Graduation Year">
 
         <h3>Skills</h3>
 
-        <textarea name="skills"
-        placeholder="Enter your skills"></textarea>
+        <div class="voice-field">
+            <textarea id="skills" name="skills"
+                      placeholder="Enter your skills"></textarea>
+            <button type="button" class="mic"
+                    onclick="startVoice('skills')">🎙️</button>
+        </div>
 
         <h3>Projects</h3>
 
-        <textarea name="projects"
-        placeholder="Describe your projects"></textarea>
+        <div class="voice-field">
+            <textarea id="projects" name="projects"
+                      placeholder="Describe your projects"></textarea>
+            <button type="button" class="mic"
+                    onclick="startVoice('projects')">🎙️</button>
+        </div>
 
         <h3>Experience</h3>
 
-        <textarea name="experience"
-        placeholder="Enter your experience or internship"></textarea>
+        <div class="voice-field">
+            <textarea id="experience" name="experience"
+                      placeholder="Enter experience or internship"></textarea>
+            <button type="button" class="mic"
+                    onclick="startVoice('experience')">🎙️</button>
+        </div>
 
         <h3>LinkedIn Profile</h3>
 
         <input type="url" name="linkedin"
-        placeholder="https://www.linkedin.com/in/your-profile">
+               placeholder="https://www.linkedin.com/in/your-profile">
 
-        <button type="submit" class="btn">
-            Generate Resume
+        <button type="submit" class="submit">
+            GENERATE MY RESUME
         </button>
 
     </form>
 
-</section>
+</div>
+
+<script>
+function startVoice(fieldId) {
+
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Voice input is not supported in this browser. Please use Chrome or Edge.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    recognition.onresult = function(event) {
+
+        const spokenText = event.results[0][0].transcript;
+        const field = document.getElementById(fieldId);
+
+        if (field.value.trim() !== "") {
+            field.value += " ";
+        }
+
+        field.value += spokenText;
+    };
+
+    recognition.onerror = function() {
+        alert("Voice input failed. Please try again.");
+    };
+
+    recognition.start();
+}
+</script>
 
 </body>
 </html>

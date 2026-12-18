@@ -1,112 +1,80 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Smart Resume Builder</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Resume Builder</title>
 
     <style>
         body {
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-            color: white;
+            font-family: Arial;
+            background: linear-gradient(135deg, #141e30, #243b55);
             text-align: center;
+            padding: 30px;
+            color: white;
         }
 
         .container {
-            max-width: 650px;
-            margin: 70px auto;
-            padding: 35px 20px;
             background: white;
-            color: #203a43;
+            color: #243b55;
+            max-width: 550px;
+            margin: 40px auto;
+            padding: 30px;
             border-radius: 20px;
-            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
         }
 
-        h1 {
-            margin-bottom: 10px;
-            font-size: 32px;
+        img {
+            width: 230px;
+            max-width: 90%;
+            margin: 15px;
         }
 
-        p {
-            font-size: 17px;
-        }
-
-        .qr {
-            width: 250px;
-            height: 250px;
-            margin: 25px auto;
-            border: 5px solid #eee;
-            border-radius: 10px;
-        }
-
-        .button {
+        a {
             display: inline-block;
-            padding: 13px 25px;
-            margin: 10px;
-            background: #203a43;
+            background: #243b55;
             color: white;
-            text-decoration: none;
+            padding: 13px 22px;
             border-radius: 8px;
-            font-weight: bold;
-        }
-
-        .button:hover {
-            background: #2c5364;
-        }
-
-        .message {
-            color: #b33;
-            font-weight: bold;
-        }
-
-        footer {
-            margin-top: 25px;
-            color: #777;
+            text-decoration: none;
+            margin: 8px;
         }
     </style>
 </head>
 
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <h1>SMART RESUME BUILDER</h1>
+    <h1>SMART RESUME BUILDER</h1>
 
-        <p>Scan the QR Code to View My Complete Resume</p>
+    <h3>One QR Code. Everyone's Professional Resume.</h3>
 
-        {% if qr_image %}
+    <p>Scan this common QR code to create your personal resume.</p>
 
-            <img
-                src="{{ url_for('static', filename=qr_image) }}"
-                class="qr"
-                alt="Resume QR Code"
-            >
+    <img src="{{ url_for('static', filename=common_qr) }}"
+         alt="Common Resume Builder QR Code">
 
-            <p>Scan using your mobile phone camera.</p>
+    <br>
 
-            <a href="{{ resume_url }}" class="button">
-                VIEW RESUME
-            </a>
+    <a href="{{ url_for('create_resume') }}">
+        CREATE YOUR RESUME
+    </a>
 
-        {% else %}
+    <p>Voice Input | Professional Resume | LinkedIn Connection</p>
 
-            <p class="message">
-                Resume has not been generated yet.
-            </p>
+    <hr>
 
-            <p>Please generate your resume first.</p>
+    <h3>My Dashboard</h3>
 
-        {% endif %}
+    <a href="{{ url_for('skill_passport') }}">My Skill Passport</a>
 
-        <footer>
-            <p>Smart Resume Builder | My Skill Passport</p>
-        </footer>
+    <a href="{{ url_for('logout') }}">Logout</a>
 
-    </div>
+    <p>Smart Resume Builder</p>
+
+</div>
 
 </body>
 </html>
