@@ -54,6 +54,7 @@ def create_tables():
     conn.commit()
     conn.close()
 
+create_tables()
 
 QR_FOLDER = os.path.join("static", "qr")
 os.makedirs(QR_FOLDER, exist_ok=True)
