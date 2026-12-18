@@ -1,104 +1,112 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<!DOCTYPE html>
+<html>
+<head>
     <title>Smart Resume Builder</title>
 
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 70px auto;
+            padding: 35px 20px;
+            background: white;
+            color: #203a43;
+            border-radius: 20px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        p {
+            font-size: 17px;
+        }
+
+        .qr {
+            width: 250px;
+            height: 250px;
+            margin: 25px auto;
+            border: 5px solid #eee;
+            border-radius: 10px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 13px 25px;
+            margin: 10px;
+            background: #203a43;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .button:hover {
+            background: #2c5364;
+        }
+
+        .message {
+            color: #b33;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 25px;
+            color: #777;
+        }
+    </style>
 </head>
 
 <body>
-    <div style="text-align: right; padding: 15px 30px;">
 
-    <span style="color: white;">
-        Welcome, {{ session['username'] }}!
-    </span>
+    <div class="container">
 
-    <a href="{{ url_for('logout') }}"
-       style="background: #e74c3c;
-              color: white;
-              padding: 10px 20px;
-              border-radius: 6px;
-              text-decoration: none;
-              margin-left: 15px;">
-        Logout
-    </a>
+        <h1>SMART RESUME BUILDER</h1>
 
-</div>
+        <p>Scan the QR Code to View My Complete Resume</p>
 
-    <header>
-        <h2>Smart Resume Builder</h2>
+        {% if qr_image %}
 
-        <nav>
-            <a href="/">Home</a>
-            <a href="/resume">Create Resume</a>
-        </nav>
-    </header>
+            <img
+                src="{{ url_for('static', filename=qr_image) }}"
+                class="qr"
+                alt="Resume QR Code"
+            >
 
-    <section class="hero">
+            <p>Scan using your mobile phone camera.</p>
 
-        <h1>Build Your Professional Resume</h1>
+            <a href="{{ resume_url }}" class="button">
+                VIEW RESUME
+            </a>
 
-        <p>
-            Create an attractive resume, generate an animated
-            video resume and share your LinkedIn profile
-            through a QR code.
-        </p>
+        {% else %}
 
-        <a href="/resume" class="btn">
-            Create Your Resume
-        </a>
+            <p class="message">
+                Resume has not been generated yet.
+            </p>
 
-    </section>
+            <p>Please generate your resume first.</p>
 
-    <section class="features">
+        {% endif %}
 
-        <h2>Our Features</h2>
+        <footer>
+            <p>Smart Resume Builder | My Skill Passport</p>
+        </footer>
 
-        <div class="feature-container">
-
-            <div class="feature-card">
-                <h3>Resume Builder</h3>
-                <p>Create your professional resume easily.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>Video Resume</h3>
-                <p>Convert your resume into an animated video.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>LinkedIn Integration</h3>
-                <p>Connect your LinkedIn profile.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>QR Code</h3>
-                <p>Generate a QR code to access your LinkedIn profile.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>Skill Passport</h3>
-                <p>Track your skills semester by semester.</p>
-            </div>
-            <div class="feature-card">
-    <h2>🎓 Skill Passport</h2>
-    <p>Track your skills, certificates and achievements from 1st to 8th semester.</p>
-    <a href="/skill_passport" class="btn">
-        Open Skill Passport
-    </a>
-</div>
-
-        </div>
-
-    </section>
-
-    <footer>
-        <p>© 2026 Smart Resume Builder | Mini Project</p>
-    </footer>
+    </div>
 
 </body>
 </html>

@@ -14,6 +14,8 @@ DATABASE = "resume.db"
 QR_FOLDER = os.path.join("static", "qr")
 PUBLIC_URL = "https://smart-resume-builder-4e0s.onrender.com"
 
+os.makedirs(QR_FOLDER, exist_ok=True)
+
 
 # ---------------- DATABASE ----------------
 
@@ -44,7 +46,7 @@ def create_tables():
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS student_skills (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            semester TEXT,
+            semester TEXT UNIQUE,
             skills TEXT,
             certificate TEXT
         )
@@ -55,7 +57,6 @@ def create_tables():
 
 
 create_tables()
-os.makedirs(QR_FOLDER, exist_ok=True)
 
 
 # ---------------- LOGIN PROTECTION ----------------
@@ -64,6 +65,7 @@ os.makedirs(QR_FOLDER, exist_ok=True)
 def require_login():
 
     allowed_routes = [
+        "landing_page",
         "register",
         "login",
         "logout",
@@ -77,9 +79,70 @@ def require_login():
             return redirect(url_for("login"))
 
 
+# ---------------- HOME PAGE WITH QR ----------------
+
+@app.route("/")
+def landing_page():
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id FROM resumes
+        ORDER BY rowid DESC
+        LIMIT 1
+    """)
+
+    record = cursor.fetchone()
+    conn.close()
+
+    if record is None:
+        return render_template(
+            "index.html",
+            qr_image=None,
+            resume_url=None
+        )
+
+    resume_id = record[0]
+
+    resume_url = PUBLIC_URL + url_for(
+        "public_resume",
+        resume_id=resume_id
+    )
+
+    filename = f"resume_{resume_id}.png"
+    filepath = os.path.join(QR_FOLDER, filename)
+
+    # Generate QR if it does not already exist
+    if not os.path.exists(filepath):
+
+        qr = qrcode.QRCode(
+            version=None,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=10,
+            border=4
+        )
+
+        qr.add_data(resume_url)
+        qr.make(fit=True)
+
+        qr_image = qr.make_image(
+            fill_color="black",
+            back_color="white"
+        )
+
+        qr_image.save(filepath)
+
+    return render_template(
+        "index.html",
+        qr_image=f"qr/{filename}",
+        resume_url=resume_url
+    )
+
+
 # ---------------- REGISTRATION ----------------
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/register", methods=["GET", "POST"])
 def register():
 
     if request.method == "POST":
@@ -204,7 +267,7 @@ def forgot_password():
     return render_template("forgot_password.html")
 
 
-# ---------------- HOME ----------------
+# ---------------- LOGGED-IN HOME ----------------
 
 @app.route("/home")
 def home():
@@ -216,7 +279,7 @@ def home():
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("login"))
+    return redirect(url_for("landing_page"))
 
 
 # ---------------- RESUME FORM ----------------
@@ -226,7 +289,7 @@ def resume():
     return render_template("resume_form.html")
 
 
-# ---------------- GENERATE RESUME + ONE QR ----------------
+# ---------------- GENERATE RESUME + QR ----------------
 
 @app.route("/generate", methods=["GET", "POST"])
 def generate():
@@ -235,11 +298,8 @@ def generate():
         return redirect(url_for("resume"))
 
     details = request.form.to_dict()
-
-    # Prepare unique ID
     resume_id = uuid.uuid4().hex
 
-    # Save complete resume details
     conn = get_db()
     cursor = conn.cursor()
 
@@ -255,15 +315,11 @@ def generate():
     conn.commit()
     conn.close()
 
-    # Build public resume URL
-    resume_url = (
-        PUBLIC_URL + url_for(
-            "public_resume",
-            resume_id=resume_id
-        )
+    resume_url = PUBLIC_URL + url_for(
+        "public_resume",
+        resume_id=resume_id
     )
 
-    # Generate ONE QR code for the complete resume
     filename = f"resume_{resume_id}.png"
     filepath = os.path.join(QR_FOLDER, filename)
 
@@ -291,8 +347,7 @@ def generate():
     )
 
 
-# ---------------- PUBLIC COMPLETE RESUME ----------------
-
+# ---------------- PUBLIC RESUME ----------------
 
 @app.route("/public_resume/<resume_id>")
 def public_resume(resume_id):
@@ -355,24 +410,14 @@ def save_skills():
         certificate = request.form.get(f"certificate_{i}", "")
 
         cursor.execute("""
-            SELECT id FROM student_skills
-            WHERE semester = ?
-        """, (semester,))
-
-        existing = cursor.fetchone()
-
-        if existing:
-            cursor.execute("""
-                UPDATE student_skills
-                SET skills = ?, certificate = ?
-                WHERE semester = ?
-            """, (skills, certificate, semester))
-        else:
-            cursor.execute("""
-                INSERT INTO student_skills
-                (semester, skills, certificate)
-                VALUES (?, ?, ?)
-            """, (semester, skills, certificate))
+            INSERT INTO student_skills
+            (semester, skills, certificate)
+            VALUES (?, ?, ?)
+            ON CONFLICT(semester)
+            DO UPDATE SET
+                skills = excluded.skills,
+                certificate = excluded.certificate
+        """, (semester, skills, certificate))
 
     conn.commit()
     conn.close()
